@@ -79,11 +79,7 @@ export class Menus {
     });
     $('l-invite')?.addEventListener('click', () => g.copyInvite());
     $('l-leave')?.addEventListener('click', () => g.leaveRoom());
-    $('l-start')?.addEventListener('click', () => {
-      if (g.mp && g.mp.isHost) {
-        g.mp.start({ cc: g.cc, mirror: g.mirror, team: this.mpTeam, teams: () => g.mpTeamMap() });
-      }
-    });
+    $('l-start')?.addEventListener('click', () => this.startRoom());
     $('l-name')?.addEventListener('input', (e) => {
       try {
         localStorage.setItem('ro-name', e.target.value);
@@ -117,11 +113,7 @@ export class Menus {
     $('m-go')?.addEventListener('click', () => {
       g.audio.resume();
       document.body.classList.remove('solo');
-      if (this.tt && this.mode !== 'gp') g.startTimeTrial(this.mode);
-      else if (this.battle) g.startBattle(this.mode);
-      else if (this.elim) g.startElimination(this.mode);
-      else if (this.team) g.startTeamRace(this.mode);
-      else g.startCupOrTrack(this.mode);
+      this.startSome();
     });
 
     document.querySelectorAll('#levels .lvl').forEach((el) => {
@@ -517,20 +509,71 @@ export class Menus {
     }
   }
 
+  /**
+   * Step back one screen. Every screen that hides the menu needs an exit, so
+   * Escape / Back goes through here rather than leaving the player stranded.
+   * Returns true when it handled the press.
+   */
+  back() {
+    const g = this.game;
+    if (g.paused) {
+      g.togglePause(false);
+      return true;
+    }
+    if (g.state === 'results' || g.state === 'done' || g.state === 'finish') {
+      g.toTitle();
+      return true;
+    }
+    if (g.state !== 'title') return false;
+    // In a room: leaving it is the way back.
+    if (g.mp) {
+      g.leaveRoom();
+      return true;
+    }
+    // Track picker: back to the four mode buttons.
+    if (document.body.classList.contains('solo')) {
+      this.showModes();
+      return true;
+    }
+    return false;
+  }
+
   // ------------------------------------------------------------------- input
   onKey(key) {
     const g = this.game;
     if (g.state === 'title') {
       if (key === 'ArrowLeft' || key === 'a') this.select(this.pick - 1);
       if (key === 'ArrowRight' || key === 'd') this.select(this.pick + 1);
-      if (key === ' ' || key === 'Enter') g.startSolo();
     }
   }
 
   onEnter() {
     const g = this.game;
-    if (g.state === 'title') g.startSolo();
-    else if (g.state === 'results' || g.state === 'done') g.raceAgain();
+    if (g.state === 'results' || g.state === 'done') g.raceAgain();
     else if (g.state === 'race' && g.finishedCount && g.player.finished) g.raceAgain();
+    else if (g.state === 'title') {
+      // In a room Enter starts the room race; otherwise it is the same as the
+      // green button on whatever screen is open.
+      if (g.mp) this.startRoom();
+      else if (document.body.classList.contains('solo')) this.startSome();
+      else g.startSolo();
+    }
+  }
+
+  /** Start the room race - shared by the START button and the Enter key. */
+  startRoom() {
+    const g = this.game;
+    if (!g.mp || !g.mp.isHost || g.mp.phase !== 'lobby') return;
+    g.mp.start({ cc: g.cc, mirror: g.mirror, team: this.mpTeam, teams: () => g.mpTeamMap() });
+  }
+
+  /** Start whatever mode the track picker currently shows. */
+  startSome() {
+    const g = this.game;
+    if (this.tt && this.mode !== 'gp') g.startTimeTrial(this.mode);
+    else if (this.battle) g.startBattle(this.mode);
+    else if (this.elim) g.startElimination(this.mode);
+    else if (this.team) g.startTeamRace(this.mode);
+    else g.startCupOrTrack(this.mode);
   }
 }

@@ -11,7 +11,7 @@ canvas { display: block; }
 #bar { height: 100%; width: 0; background: linear-gradient(90deg, #ffe14a, #ff7a1a); transition: width .2s; }
 #loadlabel { font-size: 15px; opacity: .85; letter-spacing: 2px; text-transform: uppercase; }
 /* ---- title screen: logo, cup and buttons on the left; the picked racer's kart and the racer picker on the right */
-#title { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); padding: 3.5vh 2.5vw 4vh 3vw; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 20;
+#title { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); padding: 3.5vh 2.5vw 4vh 3vw; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 20;
   background: linear-gradient(90deg, rgba(8,16,50,.78), rgba(8,16,50,.46) 30%, transparent 56%), linear-gradient(180deg, transparent 66%, rgba(8,16,50,.62)); }
 #title.on { opacity: 1; pointer-events: auto; }
 .tleft { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; }
@@ -343,4 +343,21 @@ body.touch #toast { bottom: 31%; } body.touch #warn { bottom: 44%; }
     transition: none !important;
   }
   @keyframes pulse { 50% { transform: none; opacity: 1; } }
+}
+
+/* Touch targets: BACK / LEAVE must be comfortably tappable. body.touch is
+   set by Input.js on any touch device, which is more reliable than a media
+   query inside an embedded webview. */
+body.touch #m-back, body.touch #l-leave, body.touch #r-menu {
+  min-height: 42px;
+  padding: 10px 16px 8px;
+}
+/* Short viewports: compact the lobby so START RACE stays on screen. */
+@media (max-height: 700px) {
+  #lobby { gap: 6px 8px; padding: 6px 10px; }
+  #lobby #l-code { font-size: 18px; }
+  #l-name { width: 110px; padding: 5px 8px; }
+  #l-players { max-height: 30vh; overflow-y: auto; }
+  body.mp .logo { --lw: 30vh; }
+  body.mp .logo .b { display: none; }
 }

@@ -162,6 +162,16 @@ Every driving key is **remappable**: open the pause menu → CONTROLS, click
 an action, press the key you want. Bindings are saved per browser and the
 in-race ITEM badge follows your choice.
 
+### Getting back out
+
+`Esc` (or `P`) always goes **up one screen**, so no menu is a dead end: it
+leaves a multiplayer room, closes the track picker, dismisses the results
+panel and pauses a race. Every screen also has a visible button for the same
+job — `◀ BACK` on the track picker, `LEAVE` in a room, `MAIN MENU` on the
+results panel and in the pause overlay — so touch players never need a
+keyboard. On short screens the title column scrolls instead of pushing a
+button off the bottom edge.
+
 ## 🚀 Getting started
 
 ```bash

@@ -793,13 +793,25 @@ const raceFlow = {
     this.audio.stopMusic();
     this.audio.startTitle();
     this.setState('title');
+    // Leaving a room from the pause menu must actually leave it, otherwise the
+    // title screen comes back wearing the room's UI.
+    if (this.mp) this.leaveRoom();
     this.loadTrack(this.currentTrackId || 'beach', { mode: 'title' });
   },
 
   // ------------------------------------------------------------------ pause
   onPauseKey() {
-    if (this.state !== 'race' && this.state !== 'finish') return;
-    this.togglePause(!this.paused);
+    if (this.state === 'race' || this.state === 'finish' || this.state === 'intro') {
+      this.togglePause(!this.paused);
+      return;
+    }
+    if (this.paused) {
+      this.togglePause(false);
+      return;
+    }
+    // Anywhere else, Back means "up one screen" - lobby, track picker or
+    // results. This is what makes Escape/P a reliable way out of every screen.
+    this.menus.back();
   },
 
   togglePause(on) {

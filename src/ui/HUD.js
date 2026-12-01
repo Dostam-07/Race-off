@@ -626,7 +626,7 @@ export class HUD {
         : teams
           ? `<div class="laps"><span>\u{1F534} RED <b>${teams.find((t) => t.id === 'red')?.pts ?? 0}</b></span><span>\u{1F535} BLUE <b>${teams.find((t) => t.id === 'blue')?.pts ?? 0}</b></span><span><img src="${this.icons.coin || ''}" alt=""><b>${player.coins}</b></span></div>`
           : `<div class="laps">${lapTimes.map((t, i) => `<span class="${t === best ? 'best' : ''}">LAP ${i + 1} <b>${formatTime(t)}</b></span>`).join('')}<span><img src="${this.icons.coin || ''}" alt=""><b>${player.coins}</b></span></div>`;
-    html += `<div class="rshare"><div id="r-share" class="mbtn">SHARE RESULT</div></div>`;
+    html += `<div class="rshare"><div id="r-share" class="mbtn">SHARE RESULT</div><div id="r-menu" class="mbtn ghost">MAIN MENU</div></div>`;
     if (this.game?.timeTrial) html += `<div class="lboard" id="lboard"><div class="lb-h">TOP TIMES</div><div class="lb-body" id="lboard-body">\u2026</div></div>`;
     html += `<div class="again">${hint || (this.touch ? 'TAP TO RACE AGAIN' : 'PRESS ENTER TO RACE AGAIN')}</div>`;
 
@@ -654,6 +654,10 @@ export class HUD {
         'gold',
         2.5,
       );
+    });
+    $('r-menu')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.game?.toTitle();
     });
     el.classList.toggle('q', !!quit);
     el.classList.add('on');
